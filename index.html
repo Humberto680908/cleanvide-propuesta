@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAI presenta · Clean Vide · Portafolio retail</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;600;800&family=Fira+Sans:wght@400;500;600&family=Belleza&display=swap" rel="stylesheet">
+<style>
+/* VOICE: revista editorial de agencia; KAI presenta, Clean Vide vende.
+   IDEA: un catálogo impreso tamaño carta que se hojea en pliegos y que una cámara recorre.
+   PICTURE: los mockups aprobados a escala física real, con lupas sobre los detalles.
+   COLOUR and TYPE: MID Clean Vide — terracota, azul medianoche, mostaza, blanco y hueso; Agenda One / Optima.
+   LAYOUT: pliegos de dos páginas verticales 8.5×11; una página por vista en celular. */
+:root{
+  --terra:#B5321F;--navy:#2C3E50;--mostaza:#DB9305;--gris:#7F8C8D;--naranja:#E67E22;
+  --hueso:#F4F1EC;--line:#E4DFD6;--ink:#1F2A35;--desk:#D9D5CF;
+  --disp:'Agenda One','AgendaOne','Agenda','Fira Sans Condensed',sans-serif;
+  --opt:Optima,'Optima nova','Belleza',sans-serif;
+  --sans:'Fira Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--desk);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+/* ---------- escritorio y cámara ---------- */
+#stage{position:fixed;left:0;right:0;top:0;bottom:64px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#E6E2DC 0%,#CFCAC3 100%)}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1s cubic-bezier(.22,.7,.2,1);will-change:transform}
+#book{position:relative;width:1700px;height:1100px}
+#book.single{width:850px}
+.page{position:absolute;top:0;width:850px;height:1100px;background:#fff;overflow:hidden;opacity:0;visibility:hidden;
+  box-shadow:0 30px 60px -20px rgba(40,30,20,.35),0 2px 6px rgba(40,30,20,.12);transition:opacity .6s,transform .8s cubic-bezier(.22,.7,.2,1),visibility 0s .6s}
+.page.show{opacity:1;visibility:visible;transition:opacity .6s,transform .8s cubic-bezier(.22,.7,.2,1)}
+/* sin sombra de lomo */ .page.L::after,.page.R::after{display:none;content:'';position:absolute;top:0;bottom:0;width:70px;pointer-events:none;z-index:40}
+.page.L::after{right:0;background:linear-gradient(to left,rgba(0,0,0,.10),rgba(0,0,0,0))}
+.page.R::after{left:0;background:linear-gradient(to right,rgba(0,0,0,.12),rgba(0,0,0,0))}
+.page.enterR{transform:perspective(2400px) rotateY(-24deg);transform-origin:0 50%}
+.page.enterL{transform:translateX(-40px)}
+.folio{display:none;position:absolute;bottom:34px;font:500 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#9AA2A4;z-index:30}
+.page.L .folio{left:48px}.page.R .folio{right:48px}
+.folio.w{color:rgba(255,255,255,.7)}
+
+/* ---------- piezas editoriales ---------- */
+.ab{position:absolute}
+.blk{position:absolute}
+.num{position:absolute;font-family:var(--disp);font-weight:800;line-height:.78;letter-spacing:-.045em;white-space:nowrap}
+.lab{position:absolute;font:600 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.opt{font-family:var(--opt)}
+.ttl{position:absolute;font-family:var(--disp);font-weight:600;font-size:46px;line-height:1.02;letter-spacing:-.01em}
+.pl{position:absolute;display:flex;align-items:flex-end;justify-content:center}
+.pl img{flex:0 0 auto;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.pl img.wb{mix-blend-mode:multiply}
+.show .pl img.in{opacity:1;transform:none}
+.cap{position:absolute;font:500 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7F8C8D;text-align:center;white-space:nowrap}
+.rise{opacity:0;transform:translateY(26px);transition:opacity .8s .2s,transform .9s .2s cubic-bezier(.2,.8,.2,1)}
+.show .rise{opacity:1;transform:none}
+
+/* lupas */
+.loupe{position:absolute;border-radius:50%;background-repeat:no-repeat;background-color:#fff;
+  box-shadow:0 0 0 6px #fff,0 0 0 7px var(--line),0 24px 40px -14px rgba(0,0,0,.35);opacity:0;transform:scale(.3);transition:opacity .5s,transform .7s cubic-bezier(.3,1.5,.5,1);z-index:20}
+.loupe.on{opacity:1;transform:none}
+.lwire{position:absolute;z-index:19;overflow:visible;pointer-events:none;opacity:0;transition:opacity .5s .3s}
+.lwire.on{opacity:1}
+.lwire line{stroke:var(--mostaza);stroke-width:2;stroke-dasharray:4 5}
+.lwire circle{fill:none;stroke:var(--mostaza);stroke-width:3}
+
+/* muestras de aroma */
+.sw{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(255,255,255,.95);position:relative;transition:transform .25s}
+.sw::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;transition:.25s}
+.sw.on::after{border-color:currentColor}
+.sw:hover{transform:scale(1.07)}
+
+/* giro 360 */
+.spin{position:absolute;cursor:grab;touch-action:pan-y;user-select:none}
+.spin:active{cursor:grabbing}
+.spin .sp{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background-repeat:no-repeat;background-size:600% 600%;transition:height .6s cubic-bezier(.22,.7,.2,1)}
+.spin .ring{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);width:420px;height:40px;border:1.5px solid rgba(44,62,80,.18);border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
+.hint360{position:absolute;display:flex;align-items:center;gap:12px;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--navy)}
+.hint360 svg{width:46px}
+.tog{position:absolute;display:flex;gap:0;border:1.5px solid var(--navy);border-radius:999px;padding:4px}
+.tog button{height:40px;padding:0 20px;border-radius:999px;font:600 14px var(--sans);letter-spacing:.06em;color:var(--navy);transition:.25s}
+.tog button.on{background:var(--navy);color:#fff}
+
+/* filas de aroma */
+
+.b360{position:absolute;display:flex;align-items:center;gap:10px;font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;padding:10px 16px;background:#fff;cursor:pointer;z-index:4}
+.b360 svg{width:34px}.b360:hover{background:var(--navy);color:#fff}
+#jmBottles img,#jmPouches img{cursor:zoom-in}
+#v360{position:fixed;inset:0 0 64px 0;z-index:60;background:rgba(244,241,236,.97);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#v360.on{opacity:1;pointer-events:auto}
+#v360 .v-in{position:relative;width:min(94vw,760px);height:min(100%,980px);}
+#v360 .v-x{position:absolute;right:6px;top:10px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--navy);color:var(--navy);font:400 28px/1 var(--sans);z-index:3}
+#v360 .v-lab{position:absolute;left:8px;top:18px;font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#7F8C8D}
+#v360 .v-name{position:absolute;left:6px;top:44px;font:600 44px/1 var(--disp);transition:color .4s}
+#v360 #jmVDots{left:8px;top:110px}
+#v360 .v-tog{left:50%;transform:translateX(-50%);bottom:52px;flex-wrap:nowrap;max-width:100%}
+#v360 .v-tog button{padding:0 14px;font-size:13px;white-space:nowrap}
+#v360 .spin{left:0;right:0;top:170px;bottom:118px}
+#v360 .v-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;align-items:center;gap:10px;font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--navy);white-space:nowrap}
+#v360 .v-hint svg{width:38px}
+@media (max-width:600px){#v360 .v-tog button{padding:0 8px;font-size:11px;height:34px}#v360 .v-name{font-size:32px}}
+.page.hold{opacity:0!important}.page{transition:opacity .6s}
+.dots{position:absolute;display:flex;gap:22px}
+.dot{width:62px;height:62px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 4px #fff;transition:transform .25s;cursor:pointer}
+.dot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;transition:.25s}
+.dot.on::after{border-color:var(--navy)}
+.dot:hover{transform:scale(1.07)}
+.dots.sm{gap:16px}.dots.sm .dot{width:40px;height:40px;box-shadow:inset 0 0 0 3px #fff}.dots.sm .dot::after{inset:-5px}
+.aname{position:absolute;font-family:var(--disp);font-weight:600;font-size:60px;line-height:1;letter-spacing:-.01em;transition:color .4s}
+.arows{position:absolute;display:flex;flex-direction:column}
+.arow{display:grid;grid-template-columns:10px 84px 1fr;align-items:center;gap:22px;height:104px;border-top:1px solid var(--line);cursor:pointer;text-align:left;transition:background .3s}
+.arow:last-child{border-bottom:1px solid var(--line)}
+.arow i{height:64px;border-radius:2px}
+.arow img{height:92px;width:84px;object-fit:contain;object-position:bottom}
+.arow b{display:block;font-family:var(--disp);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em}
+.arow span{display:block;font:500 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#7F8C8D;margin-top:6px}
+.arow.on{background:var(--hueso)}
+
+/* anaquel */
+.shelf{position:absolute;left:40px;right:40px}
+.shelf .pl{left:0;right:0;bottom:22px;justify-content:space-evenly}
+.board{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#F1EEE9,#E2DDD5)}
+.rail{position:absolute;left:0;right:0;bottom:0;height:12px}
+.rail em{position:absolute;left:10px;top:0;font:600 9px/12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#fff;font-style:normal}
+
+/* pallet */
+.pallet{position:absolute}
+.box{position:absolute;width:118px;height:84px;border-radius:2px;background:#D9C3A0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -8px 0 rgba(0,0,0,.05);opacity:0;transform:translateY(-120px);transition:opacity .35s,transform .6s cubic-bezier(.3,1.25,.5,1)}
+.box::before{content:'';position:absolute;left:26px;right:26px;top:18px;height:46px;background:url(assets/img/cleanvide_logo.svg) center/contain no-repeat;z-index:1;filter:brightness(0);opacity:.72;mix-blend-mode:multiply}
+.box i{display:none}
+.box::after{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:rgba(255,255,255,.28)}
+.box.in{opacity:1;transform:none}
+.skid{position:absolute;height:26px;background:repeating-linear-gradient(90deg,#B38D5E 0 22%,#8F6E46 22% 25%);border-radius:2px}
+
+/* ---------- capa de dirección: foco, etiqueta ---------- */
+#spot{position:absolute;z-index:60;border:var(--bw,3px) solid var(--mostaza);border-radius:var(--br,12px);box-shadow:0 0 0 99999px rgba(28,34,40,.42);pointer-events:none;opacity:0;
+  transition:opacity .4s,left 1s cubic-bezier(.22,.7,.2,1),top 1s cubic-bezier(.22,.7,.2,1),width 1s cubic-bezier(.22,.7,.2,1),height 1s cubic-bezier(.22,.7,.2,1),border-width 1s,border-radius 1s}
+#spot.on{opacity:1}
+#spot.blink{animation:blink .45s ease-in-out 5}
+#spot.pulse{animation:pulse 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{border-color:var(--mostaza)}50%{border-color:var(--terra);box-shadow:0 0 0 99999px rgba(28,34,40,.26)}}
+@keyframes pulse{0%,100%{outline:0 solid rgba(219,147,5,0)}50%{outline:var(--ol,10px) solid rgba(219,147,5,.3)}}
+#tag{position:fixed;z-index:61;transition-delay:0s;background:var(--navy);color:#fff;font:500 15px/1.35 var(--sans);padding:10px 14px;border-radius:4px;max-width:340px;opacity:0;transition:opacity .4s,left .9s cubic-bezier(.22,.7,.2,1),top .9s cubic-bezier(.22,.7,.2,1);pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+#tag.on{opacity:1}
+#tag b{color:#F2B544;font-weight:600}
+
+/* ---------- barra ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--navy);display:flex;align-items:center;gap:12px;padding:0 18px;z-index:70;color:#fff}
+#bar .k{height:14px;flex:0 0 auto;filter:brightness(0) invert(1);margin-right:8px}
+#bar .b{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid rgba(255,255,255,.28);display:grid;place-items:center}
+#bar .b:hover{border-color:var(--mostaza)}
+#bar .b svg{width:16px;height:16px}
+#bar .b.play.idle{animation:chip 1.8s ease-in-out infinite}
+#bar .b.play{background:var(--mostaza);border-color:var(--mostaza);color:var(--navy);width:48px;height:48px;flex-basis:48px}
+#prog{flex:1;display:flex;gap:4px;align-items:center;min-width:0}
+#prog i{flex:1;height:4px;background:rgba(255,255,255,.18);border-radius:2px;cursor:pointer;transition:background .3s}
+#prog i.d{background:var(--mostaza)}
+#pg{font:600 13px var(--sans);letter-spacing:.14em;color:#fff;white-space:nowrap;min-width:84px;text-align:left;padding:0 6px 0 4px}
+#startChip{display:none!important;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:71;background:var(--mostaza);color:var(--navy);font:600 13px var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:14px 24px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);animation:chip 1.8s ease-in-out infinite}
+#startChip.hide{display:none}
+@keyframes chip{50%{box-shadow:0 0 0 12px rgba(219,147,5,.25),0 12px 30px -10px rgba(0,0,0,.45)}}
+@media(max-width:600px){#bar .k{display:none}#pg{min-width:0;font-size:11px}#bar{gap:8px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){#cam,.page,#spot,#tag{transition:none}#spot.pulse,#spot.blink,#startChip{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="cam"><div id="book"><div id="spot"></div>
+
+<!-- ========== 1 · PORTADA ========== -->
+<section class="page" data-p="1">
+  <div class="ab" style="left:48px;right:48px;top:40px;display:flex;justify-content:space-between;align-items:center;z-index:3">
+    <div id="coverKai" style="display:flex;align-items:center;gap:12px"><span class="lab" style="position:static;font-size:10px;color:#7F8C8D">KAI presenta</span><img src="assets/img/kai_logo.svg" alt="KAI Branding | Studio" style="height:13px;filter:brightness(0)"></div>
+    <span class="lab" style="position:static;font-size:10px;color:#7F8C8D">Edición mayoristas · Noviembre 2026</span>
+  </div>
+  <div class="ab" style="left:48px;right:48px;top:72px;height:1px;background:var(--ink)"></div>
+  <img id="coverLogo" src="assets/img/cleanvide_logo.svg" alt="Clean Vide" class="ab" style="left:280px;top:98px;width:290px">
+  <div class="ab opt" style="left:0;right:0;top:318px;text-align:center;font-size:17px;letter-spacing:.34em;text-transform:uppercase;color:var(--navy)">Vida y desempeño excepcional</div>
+  <div class="pl" id="coverPL" data-fit="1" style="left:56px;right:56px;top:378px;bottom:236px;gap:18px;z-index:3">
+    <img data-n="pame_1L"><img data-n="jm_blueberry_1L"><img data-n="srz_shampoo_frutosrojos_1L"><img data-n="srz_crema_rosas_1L">
+  </div>
+  <div class="blk" style="left:0;right:0;bottom:0;height:236px;background:var(--terra);z-index:2">
+    <div class="num" id="c42" style="left:40px;top:42px;font-size:190px;color:#fff">42</div>
+    <div class="ab" style="left:300px;right:48px;top:50px;color:#fff">
+      <div style="font:600 30px/1.1 var(--disp);letter-spacing:-.005em">Productos listos<br>para su anaquel</div>
+      <div class="lab" style="position:static;margin-top:16px;font-size:11px;line-height:1.9;opacity:.92">Jabón para manos · Shampoo<br>Crema corporal · Alcohol 70°</div>
+    </div>
+    <div class="lab" style="left:300px;bottom:28px;font-size:9px;color:rgba(255,255,255,.75)">Propuesta comercial · Preparado por KAI Branding | Studio</div>
+  </div>
+</section>
+
+<!-- ========== 2 · CUATRO LÍNEAS ========== -->
+<section class="page" data-p="2" style="background:var(--terra)">
+  <div class="num" id="n4" style="left:30px;top:40px;font-size:640px;color:#fff">4</div>
+  <div class="lab" style="left:48px;top:560px;color:#fff;font-size:15px">Líneas · una sola marca · <span id="lblKai" style="display:inline-block;background:#fff;color:var(--terra);padding:2px 8px">un solo contacto: KAI</span></div>
+  <div class="ab rise" style="left:48px;right:48px;top:690px;color:#fff">
+    <div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid rgba(255,255,255,.35)">
+      <b class="opt" style="font-size:52px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35)">20</b><span style="font:500 22px var(--sans);align-self:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35);height:100%;display:flex;align-items:center">Jabón líquido para manos</span>
+      <b class="opt" style="font-size:52px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35)">10</b><span style="font:500 22px var(--sans);padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35);display:flex;align-items:center">SERENZA · Shampoo</span>
+      <b class="opt" style="font-size:52px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35)">8</b><span style="font:500 22px var(--sans);padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35);display:flex;align-items:center">SERENZA · Crema corporal</span>
+      <b class="opt" style="font-size:52px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35)">4</b><span style="font:500 22px var(--sans);padding:14px 0;border-bottom:1px solid rgba(255,255,255,.35);display:flex;align-items:center">PAME · Alcohol etílico 70°</span>
+    </div>
+  </div>
+  <div class="folio w">02</div>
+</section>
+
+<!-- ========== 3 · LA FAMILIA ========== -->
+<section class="page" data-p="3">
+  <div class="ab" style="left:425px;top:40px;bottom:80px;width:1px;background:var(--line)"></div>
+  <div class="ab" style="left:40px;right:40px;top:540px;height:1px;background:var(--line)"></div>
+  <div class="ab cell" id="cell1" style="left:20px;top:30px;width:395px;height:500px">
+    <div class="num" style="left:20px;top:22px;font-size:84px;color:var(--mostaza)">20</div>
+    <div class="lab" style="left:24px;top:100px;font-size:10px;color:#7F8C8D">Jabón para manos</div>
+    <div class="pl" data-fit="1" style="left:14px;right:14px;bottom:24px;top:150px;gap:4px"><img data-n="jm_blueberry_500ml"><img data-n="jm_blueberry_1L"><img data-n="jm_blueberry_2L"><img data-n="jm_blueberry_bolsa1L"><img data-n="jm_blueberry_bolsa600"></div>
+  </div>
+  <div class="ab cell" id="cell2" style="left:435px;top:30px;width:395px;height:500px">
+    <div class="num" style="left:20px;top:22px;font-size:84px;color:var(--mostaza)">10</div>
+    <div class="lab" style="left:24px;top:100px;font-size:10px;color:#7F8C8D">SERENZA · Shampoo</div>
+    <div class="pl" data-fit="1" style="left:14px;right:14px;bottom:24px;top:150px;gap:2px"><img data-n="srz_shampoo_manzana_1L"><img data-n="srz_shampoo_frutosrojos_1L"><img data-n="srz_shampoo_florales_1L"><img data-n="srz_shampoo_miel_1L"><img data-n="srz_shampoo_argan_1L"></div>
+  </div>
+  <div class="ab cell" id="cell3" style="left:20px;top:550px;width:395px;height:500px">
+    <div class="num" style="left:20px;top:22px;font-size:84px;color:var(--mostaza)">8</div>
+    <div class="lab" style="left:24px;top:100px;font-size:10px;color:#7F8C8D">SERENZA · Crema corporal</div>
+    <div class="pl" data-fit="1" style="left:14px;right:14px;bottom:44px;top:150px;gap:4px"><img data-n="srz_crema_rosas_1L"><img data-n="srz_crema_clasica_1L"><img data-n="srz_crema_sabila_1L"><img data-n="srz_crema_coco_1L"></div>
+  </div>
+  <div class="ab cell" id="cell4" style="left:435px;top:550px;width:395px;height:500px">
+    <div class="num" style="left:20px;top:22px;font-size:84px;color:var(--mostaza)">4</div>
+    <div class="lab" style="left:24px;top:100px;font-size:10px;color:#7F8C8D">PAME · Alcohol 70°</div>
+    <div class="pl" data-fit="1" style="left:14px;right:14px;bottom:44px;top:150px;gap:10px"><img data-n="pame_150ml"><img data-n="pame_250ml"><img data-n="pame_500ml"><img data-n="pame_1L"></div>
+  </div>
+  <div class="folio">03</div>
+</section>
+
+<!-- ========== 4 · JABÓN: BOTELLAS ========== -->
+<section class="page" data-p="4">
+  <div class="blk" style="left:0;top:0;width:290px;height:1100px;background:var(--navy)"></div>
+  <div class="num" id="jm20" style="left:30px;top:60px;font-size:250px;color:#fff">20</div>
+  <div class="lab" style="left:40px;top:270px;color:#fff;font-size:12px;line-height:1.8">Jabón líquido<br>para manos</div>
+  <div class="lab" style="left:40px;top:690px;color:rgba(255,255,255,.6);font-size:10px">Aroma</div>
+  <div class="ab" id="jmName" style="left:40px;top:716px;font:600 40px/1 var(--disp);color:#fff;width:230px">Blueberry</div>
+  <div class="ab" id="jmSw" style="left:40px;top:790px;display:grid;grid-template-columns:repeat(2,54px);gap:22px 28px;color:#fff"></div>
+  <div class="pl" id="jmBottles" style="left:310px;right:24px;top:330px;bottom:150px;gap:26px"><img data-n="jm_blueberry_500ml" data-f="500ml"><img data-n="jm_blueberry_1L" data-f="1L"><img data-n="jm_blueberry_2L" data-f="2L"></div>
+  <div id="jmBotCaps"></div>
+  <div class="ab" id="jmFrame" style="left:28px;right:24px;top:360px;bottom:120px;pointer-events:none"></div>
+  <button class="b360" data-open="1L" style="right:40px;bottom:70px"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Ver en 360°</button>
+  <div class="ab" style="left:330px;right:44px;bottom:148px;height:1px;background:var(--line)"></div>
+  <div class="lab" style="left:330px;top:52px;font-size:11px;color:#7F8C8D">Botella rígida · 3 formatos</div>
+  <div class="folio">04</div>
+</section>
+
+<!-- ========== 5 · JABÓN: BOLSAS ========== -->
+<section class="page" data-p="5">
+  <div class="lab" style="left:48px;top:52px;font-size:11px;color:#7F8C8D">Bolsa de recarga · 2 formatos</div>
+  <div class="ttl" style="left:46px;top:84px;color:var(--navy);width:420px">Recarga.</div>
+  <div class="pl" id="jmPouches" style="left:40px;right:40px;top:300px;bottom:150px;gap:44px"><img data-n="jm_blueberry_bolsa600" data-f="bolsa600"><img data-n="jm_blueberry_bolsa1L" data-f="bolsa1L"></div>
+  <div id="jmPouCaps"></div>
+  <div class="lab" style="left:48px;top:186px;font-size:10px;color:#7F8C8D">Aroma</div>
+  <div class="dots sm" id="jmSw5" style="left:48px;top:212px"></div>
+  <button class="b360" data-open="bolsa1L" style="right:40px;bottom:70px"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Ver en 360°</button>
+  <div class="ab" style="left:40px;right:40px;bottom:148px;height:1px;background:var(--line)"></div>
+  <div class="folio">05</div>
+</section>
+
+<!-- ========== 6 · SHAMPOO 360 ========== -->
+<section class="page" data-p="6" style="background:var(--hueso)">
+  <img src="assets/img/serenza.svg" alt="SERENZA" class="ab" style="left:48px;top:54px;width:190px">
+  <div class="lab" style="left:50px;top:118px;font-size:11px;color:#7F8C8D">Línea capilar</div>
+  <div class="tog" id="shTog" style="right:44px;top:50px"><button class="on" data-s="1L">1 L</button><button data-s="500ml">500 ml</button></div>
+  <div class="spin" id="shSpin" style="left:100px;right:100px;top:180px;bottom:200px"><div class="sp"></div></div>
+  <div class="dots sm" id="shDots360" style="left:50%;transform:translateX(-50%);bottom:118px"></div>
+  <div class="hint360" style="left:50%;transform:translateX(-50%);bottom:62px"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Gire 360°</div>
+  <div class="folio">06</div>
+</section>
+
+<!-- ========== 7 · SHAMPOO AROMAS ========== -->
+<section class="page" data-p="7">
+  <div class="num" id="sh10" style="left:36px;top:56px;font-size:300px;color:#5E9632;transition:color .5s">10</div>
+  <div class="lab" style="left:48px;top:300px;font-size:12px;color:#7F8C8D">Shampoo · 5 aromas · 1 L y 500 ml</div>
+  <div class="dots" id="shDots" style="left:48px;top:372px"></div>
+  <div class="aname" id="shName" style="left:48px;top:462px"></div>
+  <div class="lab" style="left:50px;top:536px;font-size:11px;color:#7F8C8D">Toque un aroma · 1 L y 500 ml</div>
+  <div class="pl" id="shStage" style="left:40px;right:40px;top:590px;bottom:90px;gap:30px"><img data-n="srz_shampoo_manzana_1L"><img data-n="srz_shampoo_manzana_500ml"></div>
+  <div class="folio">07</div>
+</section>
+
+<!-- ========== 8 · CREMA AROMAS ========== -->
+<section class="page" data-p="8">
+  <div class="num" id="cr8" style="left:36px;top:56px;font-size:300px;color:#C97A90;transition:color .5s">8</div>
+  <div class="lab" style="left:48px;top:300px;font-size:12px;color:#7F8C8D">Crema corporal · 4 aromas · 1 L y 500 ml</div>
+  <div class="dots" id="crDots" style="left:48px;top:372px"></div>
+  <div class="aname" id="crName" style="left:48px;top:462px"></div>
+  <div class="lab" style="left:50px;top:536px;font-size:11px;color:#7F8C8D">Toque un aroma · 1 L y 500 ml</div>
+  <div class="pl" id="crStage" style="left:40px;right:40px;top:590px;bottom:90px;gap:30px"><img data-n="srz_crema_rosas_1L"><img data-n="srz_crema_rosas_500ml"></div>
+  <div class="folio">08</div>
+</section>
+
+<!-- ========== 9 · CREMA 360 ========== -->
+<section class="page" data-p="9" style="background:var(--hueso)">
+  <img src="assets/img/serenza.svg" alt="SERENZA" class="ab" style="right:48px;top:54px;width:190px">
+  <div class="lab" style="right:50px;top:118px;font-size:11px;color:#7F8C8D">Línea corporal</div>
+  <div class="tog" id="crTog" style="left:44px;top:50px"><button class="on" data-s="1L">1 L</button><button data-s="500ml">500 ml</button></div>
+  <div class="spin" id="crSpin" style="left:100px;right:100px;top:180px;bottom:200px"><div class="sp"></div></div>
+  <div class="dots sm" id="crDots360" style="left:50%;transform:translateX(-50%);bottom:118px"></div>
+  <div class="hint360" style="left:50%;transform:translateX(-50%);bottom:62px"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Gire 360°</div>
+  <div class="folio">09</div>
+</section>
+
+<!-- ========== 10 · PAME LÍNEA ========== -->
+<section class="page" data-p="10">
+  <div class="num" id="p70" style="left:36px;top:56px;font-size:300px;color:#2457A6">70°</div>
+  <div class="lab" style="left:48px;top:300px;font-size:12px;color:#7F8C8D">PAME · Alcohol etílico · 4 tamaños</div>
+  <div class="pl" id="pameLine" data-fit="1" style="left:40px;right:40px;top:380px;bottom:200px;gap:34px"><img data-n="pame_150ml"><img data-n="pame_250ml"><img data-n="pame_500ml"><img data-n="pame_1L"></div>
+  <div class="ab" style="left:40px;right:40px;bottom:198px;height:1px;background:var(--line)"></div>
+  <div id="pameCaps"></div>
+  <div class="folio">10</div>
+</section>
+
+<!-- ========== 11 · PAME 360 ========== -->
+<section class="page" data-p="11" style="background:var(--hueso)">
+  <div class="lab" style="left:50px;top:62px;font-size:11px;color:#7F8C8D">Alcohol PAME · vista 360°</div>
+  <div class="tog" id="paTog" style="right:44px;top:50px"><button data-s="150ml">150</button><button data-s="250ml">250</button><button data-s="500ml">500</button><button class="on" data-s="1L">1 L</button></div>
+  <div class="spin" id="paSpin" style="left:100px;right:100px;top:180px;bottom:170px"><div class="sp"></div></div>
+  <div class="hint360" style="left:50%;transform:translateX(-50%);bottom:90px"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Gire 360°</div>
+  <div class="folio">11</div>
+</section>
+
+<!-- ========== 12 · ANAQUEL JABÓN ========== -->
+<section class="page" data-p="12">
+  <div class="blk" style="left:0;right:0;top:0;height:96px;background:var(--terra)"></div>
+  <div class="lab" style="left:48px;top:40px;color:#fff;font-size:13px">Su anaquel</div>
+  <div id="shelfL" class="ab" style="left:0;right:0;top:110px;bottom:40px"></div>
+  <div class="folio">12</div>
+</section>
+
+<!-- ========== 13 · ANAQUEL SERENZA + PAME ========== -->
+<section class="page" data-p="13">
+  <div class="blk" style="left:0;right:0;top:0;height:96px;background:var(--terra)"></div>
+  <div class="lab" style="right:48px;top:40px;color:#fff;font-size:13px">42 productos · 4 bloques de color</div>
+  <div id="shelfR" class="ab" style="left:0;right:0;top:110px;bottom:40px"></div>
+  <div class="folio">13</div>
+</section>
+
+<!-- ========== 14 · ESCALA ========== -->
+<section class="page" data-p="14" style="background:var(--terra)">
+  <div class="lab" id="lblWaldos" style="left:48px;top:60px;color:#fff;font-size:12px">Escala probada · Waldo's</div>
+  <div class="num" id="n20k" data-count="20000" style="left:30px;top:150px;font-size:252px;color:#fff">20,000</div>
+  <div class="lab" style="left:48px;top:420px;color:#fff;font-size:14px">Piezas por producto · cada mes</div>
+  <div class="ab rise" style="left:48px;right:48px;top:600px;color:#fff;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.35)">
+    <div style="padding:26px 0"><b class="num" id="n20" data-count="20" style="position:static;font-size:150px;display:block">20</b><span class="lab" style="position:static;display:block;margin-top:18px;font-size:12px">Productos en pedido mensual</span></div>
+    <div style="padding:26px 0 26px 30px;border-left:1px solid rgba(255,255,255,.35)"><b class="num" id="n22" data-count="22" style="position:static;font-size:150px;display:block">22</b><span class="lab" style="position:static;display:block;margin-top:18px;font-size:12px">Productos en evaluación</span></div>
+  </div>
+  <div class="folio w">14</div>
+</section>
+
+<!-- ========== 15 · PEDIDO DE ARRANQUE ========== -->
+<section class="page" data-p="15">
+  <div class="lab" style="left:48px;top:60px;font-size:11px;color:#7F8C8D">Pedido de arranque</div>
+  <div class="ttl" style="left:46px;top:92px;color:var(--navy)">Caja master y tarima,<br>directo a su CEDIS.</div>
+  <div class="pallet" id="pallet" style="left:150px;top:300px;width:560px;height:470px"></div>
+  <div class="ab" id="olist" style="left:48px;right:48px;top:810px"></div>
+  <div class="lab" style="left:48px;bottom:70px;font-size:10px;color:var(--terra)">Piezas por caja, mínimo y crédito: por confirmar</div>
+  <div class="folio">15</div>
+</section>
+
+<!-- ========== 16 · CONTRAPORTADA ========== -->
+<section class="page" data-p="16" style="background:var(--navy)">
+  <img src="assets/img/cleanvide_logo_blanco.svg" alt="Clean Vide" class="ab" style="left:48px;top:60px;width:190px">
+  <div class="ttl" id="cta" style="left:46px;top:420px;color:#fff;font-size:86px;line-height:.98;width:700px">Solicite su<br>cotización.</div>
+  <div class="ab" style="left:48px;right:48px;top:690px;border-top:1px solid rgba(255,255,255,.3);padding-top:22px;color:#fff">
+    <div class="lab" style="position:static;font-size:11px;color:rgba(255,255,255,.6)">Atención comercial</div>
+    <div style="font:500 24px/1.5 var(--sans);margin-top:10px">KAI Branding | Studio</div>
+    <div style="font:400 16px/1.6 var(--sans);color:rgba(255,255,255,.7)"><a href="mailto:info@kaibrandingstudio.com?subject=Cotizaci%C3%B3n%20Clean%20Vide" style="color:#F2B544;text-decoration:none;font-weight:600">info@kaibrandingstudio.com</a><br><a href="https://wa.me/525652595939?text=Hola%20KAI%2C%20quiero%20una%20cotizaci%C3%B3n%20de%20Clean%20Vide" target="_blank" rel="noopener" style="color:#F2B544;text-decoration:none;font-weight:600"><svg viewBox="0 0 32 32" width="18" height="18" style="vertical-align:-3px;margin-right:8px" fill="#F2B544"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.9 1.2 1.3-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.6C5.2 10 10 5.3 16 5.3S26.8 10 26.8 15.8 22 26.3 16 26.3zm5.9-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4z"/></svg>WhatsApp 56 5259 5939</a></div>
+  </div>
+  <div class="ab" id="backKai" style="left:48px;bottom:56px;display:flex;align-items:center;gap:12px">
+    <span class="lab" style="position:static;font-size:10px;color:rgba(255,255,255,.6)">Preparado por</span><img src="assets/img/kai_logo.svg" alt="KAI Branding | Studio" style="height:16px;filter:brightness(0) invert(1)">
+  </div>
+</section>
+
+</div></div></div>
+
+<div id="tag"></div>
+<button id="startChip">▶ Iniciar recorrido</button>
+<nav id="bar">
+  <img class="k" src="assets/img/kai_logo.svg" alt="KAI Branding | Studio">
+  <button class="b" id="prev" aria-label="Anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 5 8l5 5"/></svg></button>
+  <button class="b play" id="play" aria-label="Reproducir"></button>
+  <button class="b" id="next" aria-label="Siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button>
+  <button class="b" id="snd" aria-label="Sonido"></button>
+  <span id="pg"></span>
+  <div id="prog"></div>
+</nav>
+
+<div id="v360" aria-hidden="true"><div class="v-in">
+  <button class="v-x" aria-label="Cerrar">&times;</button>
+  <div class="v-lab">Jabón líquido para manos · Gire 360°</div>
+  <div class="v-name" id="jmVName">Blueberry</div>
+  <div class="dots sm" id="jmVDots"></div>
+  <div class="tog v-tog" id="jmTog"><button class="on" data-s="500ml">500 ml</button><button data-s="1L">1 L</button><button data-s="2L">2 L</button><button data-s="bolsa500">Bolsa 500 ml</button><button data-s="bolsa1L">Bolsa 1 L</button></div>
+  <div class="spin" id="jmSpin"><div class="sp"></div></div>
+<script>
+{
+const META={"jm_blueberry_500ml":{"w":341,"h":1000,"top":0,"bot":1,"cm":21,"bg":"a"},"jm_blueberry_2L":{"w":466,"h":1259,"top":0,"bot":1,"cm":25.31,"bg":"a"},"jm_blueberry_bolsa600":{"w":726,"h":1000,"top":0,"bot":1,"cm":23.5,"bg":"a"},"jm_blueberry_bolsa1L":{"w":762,"h":1000,"top":0,"bot":1,"cm":26,"bg":"a"},"jm_blueberry_1L":{"w":365,"h":1000,"top":0,"bot":1,"cm":24.87,"bg":"a"},"jm_coconut_500ml":{"w":337,"h":1000,"top":0,"bot":1,"cm":21,"bg":"a"},"jm_coconut_2L":{"w":460,"h":1262,"top":0,"bot":1,"cm":25.41,"bg":"a"},"jm_coconut_bolsa600":{"w":708,"h":1000,"top":0,"bot":1,"cm":23.5,"bg":"a"},"jm_coconut_bolsa1L":{"w":746,"h":1000,"top":0,"bot":1,"cm":26,"bg":"a"},"jm_coconut_1L":{"w":356,"h":1000,"top":0,"bot":1,"cm":24.59,"bg":"a"},"jm_peaches_500ml":{"w":344,"h":1000,"top":0,"bot":1,"cm":21,"bg":"a"},"jm_peaches_2L":{"w":491,"h":1267,"top":0,"bot":1,"cm":25.36,"bg":"a"},"jm_peaches_bolsa600":{"w":719,"h":1000,"top":0,"bot":1,"cm":23.5,"bg":"a"},"jm_peaches_bolsa1L":{"w":759,"h":1000,"top":0,"bot":1,"cm":26,"bg":"a"},"jm_peaches_1L":{"w":366,"h":1000,"top":0,"bot":1,"cm":24.6,"bg":"a"},"jm_greenapple_500ml":{"w":342,"h":1000,"top":0,"bot":1,"cm":21,"bg":"a"},"jm_greenapple_2L":{"w":465,"h":1259,"top":0,"bot":1,"cm":25.36,"bg":"a"},"jm_greenapple_bolsa600":{"w":720,"h":1000,"top":0,"bot":1,"cm":23.5,"bg":"a"},"jm_greenapple_bolsa1L":{"w":754,"h":1000,"top":0,"bot":1,"cm":26,"bg":"a"},"jm_greenapple_1L":{"w":372,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_crema_clasica_1L":{"w":327,"h":1000,"top":0,"bot":1,"cm":27.38,"bg":"a"},"srz_crema_clasica_500ml":{"w":327,"h":1000,"top":0,"bot":1,"cm":22.45,"bg":"a"},"srz_crema_coco_1L":{"w":327,"h":1000,"top":0,"bot":1,"cm":27.38,"bg":"a"},"srz_crema_coco_500ml":{"w":327,"h":1000,"top":0,"bot":1,"cm":22.45,"bg":"a"},"srz_crema_rosas_1L":{"w":327,"h":1000,"top":0,"bot":1,"cm":27.38,"bg":"a"},"srz_crema_rosas_500ml":{"w":327,"h":1000,"top":0,"bot":1,"cm":22.45,"bg":"a"},"srz_crema_sabila_1L":{"w":327,"h":1000,"top":0,"bot":1,"cm":27.38,"bg":"a"},"srz_crema_sabila_500ml":{"w":327,"h":1000,"top":0,"bot":1,"cm":22.45,"bg":"a"},"srz_shampoo_argan_1L":{"w":364,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_shampoo_argan_500ml":{"w":364,"h":1000,"top":0,"bot":1,"cm":20.1,"bg":"a"},"srz_shampoo_florales_1L":{"w":364,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_shampoo_florales_500ml":{"w":364,"h":1000,"top":0,"bot":1,"cm":20.1,"bg":"a"},"srz_shampoo_frutosrojos_1L":{"w":364,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_shampoo_frutosrojos_500ml":{"w":364,"h":1000,"top":0,"bot":1,"cm":20.1,"bg":"a"},"srz_shampoo_manzana_1L":{"w":364,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_shampoo_manzana_500ml":{"w":364,"h":1000,"top":0,"bot":1,"cm":20.1,"bg":"a"},"srz_shampoo_miel_1L":{"w":364,"h":1000,"top":0,"bot":1,"cm":24.52,"bg":"a"},"srz_shampoo_miel_500ml":{"w":364,"h":1000,"top":0,"bot":1,"cm":20.1,"bg":"a"},"pame_1L":{"w":351,"h":1000,"top":0,"bot":1,"cm":25.29,"bg":"a"},"pame_500ml":{"w":279,"h":1000,"top":0,"bot":1,"cm":23.84,"bg":"a"},"pame_250ml":{"w":316,"h":1000,"top":0,"bot":1,"cm":17.51,"bg":"a"},"pame_150ml":{"w":370,"h":1000,"top":0,"bot":1,"cm":14.97,"bg":"a"},"_neck":{"jm_blueberry_1L":0.095,"pame_1L":0.11,"srz_shampoo_frutosrojos_1L":0.082,"srz_crema_rosas_1L":0.178}};
+const A='assets/';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const src=n=>`${A}p/${n}.${META[n].bg==='w'?'jpg':'webp'}`;
+
+/* ---------- productos a escala física ---------- */
+function prodH(n,k){const m=META[n];return m.cm*k/(m.bot-m.top)}
+function sizeLine(pl){
+  const imgs=[...pl.querySelectorAll('img[data-n]')];
+  imgs.forEach(i=>{if(!i.src){i.src=src(i.dataset.n);i.alt=i.dataset.n.replace(/_/g,' ')}if(META[i.dataset.n].bg==='w')i.classList.add('wb')});
+  let k=+pl.dataset.k||0;
+  if(pl.dataset.fit||!k){
+    const W=pl.clientWidth, H=pl.clientHeight||600, gap=parseFloat(getComputedStyle(pl).columnGap)||0;
+    const perK=imgs.reduce((s,i)=>{const m=META[i.dataset.n];return s+m.cm/(m.bot-m.top)*m.w/m.h},0);
+    const kw=(W-gap*(imgs.length-1))/perK*0.98;
+    const kh=Math.min(...imgs.map(i=>{const m=META[i.dataset.n];return H*(m.bot-m.top)/m.cm}));
+    k=Math.min(kw,kh, +pl.dataset.kmax||1e9);
+  }
+  pl.dataset.kk=k;
+  imgs.forEach(i=>{const m=META[i.dataset.n],h=m.cm*k/(m.bot-m.top);i.style.height=h+'px';i.style.width=(h*m.w/m.h)+'px';i.style.marginBottom=(-(1-m.bot)*h)+'px'});
+  return k;
+}
+function captions(pl,box,txt,dy){
+  box.innerHTML='';const pr=pl.getBoundingClientRect(), page=pl.closest('.page').getBoundingClientRect(), s=page.width/850;
+  pl.querySelectorAll('img').forEach((i,j)=>{const r=i.getBoundingClientRect();const c=document.createElement('div');c.className='cap';c.textContent=txt[j];
+    c.style.left=((r.left+r.width/2-page.left)/s)+'px';c.style.top=(pl.offsetTop+pl.offsetHeight+dy)+'px';c.style.transform='translateX(-50%)';box.appendChild(c)});
+}
+
+/* ---------- vistas (pliegos / páginas) ---------- */
+const pages=$$('.page');
+const mobile=()=>innerWidth<820||innerWidth/innerHeight<1.05;
+let views=[], vi=0, mode='';
+function buildViews(){
+  const m=mobile()?'m':'d'; if(m===mode)return; mode=m;
+  views=m==='m'?pages.map(p=>[+p.dataset.p]):[[1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15],[16]];
+  $('#book').classList.toggle('single',m==='m');
+  const pr=$('#prog');pr.innerHTML='';views.forEach((v,i)=>{const b=document.createElement('i');b.onclick=()=>{stopAuto();show(i)};pr.appendChild(b)});
+}
+function place(v){
+  pages.forEach(p=>{p.classList.remove('L','R','show','enterL','enterR')});
+  const one=v.length===1, single=mode==='m';
+  v.forEach((n,j)=>{const p=pages[n-1];let x;
+    if(single)x=0;else if(one)x=425;else x=j?850:0;
+    p.style.left=x+'px';
+    if(!single&&!one)p.classList.add(j?'R':'L');
+    p.classList.add(j||single||one?'enterR':'enterL');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{p.classList.add('show');p.classList.remove('enterL','enterR')}));
+  });
+}
+
+/* ---------- cámara ---------- */
+let cam={tx:0,ty:0,s:1}, fit=1, base={x:0,y:0};
+function layoutCam(){
+  const st=$('#stage'),W=mode==='m'?850:1700,H=1100;
+  fit=Math.min(st.clientWidth/W,st.clientHeight/H)*.94;
+  base={x:(st.clientWidth-W*fit)/2,y:(st.clientHeight-H*fit)/2};
+}
+function setCam(tx,ty,s,instant){const c=$('#cam');if(instant)c.style.transition='none';cam={tx,ty,s};c.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;if(instant){c.offsetWidth;c.style.transition=''}}
+function camReset(instant){setCam(base.x,base.y,fit,instant)}
+function bookRect(el){ // rectángulo en coordenadas del libro, por maquetación (no depende de la cámara en movimiento)
+  const book=$('#book'); let x=0,y=0,n=el;
+  while(n&&n!==book){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+  return {x,y,w:el.offsetWidth,h:el.offsetHeight};
+}
+function focus(el,z,tagHtml,fx,pad=14){
+  const st=$('#stage'); let b=bookRect(el);
+  if(el.classList&&el.classList.contains('pl')){ // línea de productos: el recuadro abraza solo las botellas, no el contenedor
+    const r=[...el.querySelectorAll('img')].filter(i=>i.offsetWidth).map(bookRect);
+    if(r.length){const x0=Math.min(...r.map(q=>q.x)),y0=Math.min(...r.map(q=>q.y)),x1=Math.max(...r.map(q=>q.x+q.w)),y1=Math.max(...r.map(q=>q.y+q.h));b={x:x0,y:y0,w:x1-x0,h:y1-y0}} }
+  if(el.classList&&el.classList.contains('num')){ // cifras con interlínea cerrada: cubrir el glifo completo (coma incluida)
+    const fs=parseFloat(getComputedStyle(el).fontSize)||0; const d=/[,.]/.test(el.textContent)?.17:-.02; b.y-=fs*.05; b.h+=fs*.05+fs*d; b.x-=fs*.02; b.w+=fs*.04; }
+  const S=Math.min(fit*z, (st.clientWidth*.86)/b.w, (st.clientHeight*.80)/b.h, fit*3.2);
+  const cx=b.x+b.w/2, cy=b.y+b.h/2;
+  const tx=st.clientWidth/2-cx*S, ty=st.clientHeight/2-cy*S+ (tagHtml?18:0);
+  setCam(tx,ty,S);
+  const sp=$('#spot'), pb=pad/S;   // recuadro en coordenadas del libro: se mueve con la cámara, nunca se desfasa
+  Object.assign(sp.style,{left:(b.x-pb)+'px',top:(b.y-pb)+'px',width:(b.w+pb*2)+'px',height:(b.h+pb*2)+'px'});
+  sp.style.setProperty('--bw',(2.6/S)+'px');sp.style.setProperty('--br',(10/S)+'px');sp.style.setProperty('--ol',(10/S)+'px');
+  sp.className='on'+(fx?' '+fx:'');
+  const r={l:tx+b.x*S-pad,t:ty+b.y*S-pad,w:b.w*S+pad*2,h:b.h*S+pad*2};
+  const tg=$('#tag');
+  if(tagHtml){tg.classList.remove('on');clearTimeout(tg._t);tg.innerHTML=tagHtml;
+    tg._t=setTimeout(()=>{const tw=Math.min(340,tg.offsetWidth||260);let tl=r.l, tt=r.t-tg.offsetHeight-12;
+      if(tt<8)tt=r.t+r.h+12; tl=Math.max(10,Math.min(st.clientWidth-tw-10,tl));
+      tg.style.left=tl+'px';tg.style.top=tt+'px';tg.classList.add('on')},650)}
+  else {clearTimeout(tg._t);tg.classList.remove('on')}
+}
+function unfocus(){$('#spot').className='';clearTimeout($('#tag')._t);$('#tag').classList.remove('on');camReset()}
+
+/* ---------- mostrar vista ---------- */
+const ENTER={}, STEPS={};
+function show(i,keep){
+  if(i<0||i>=views.length)return; vi=i; if(!keep){clearRun();stopNarr()}
+  if(!keep)unfocus(); else {$('#spot').className='';$('#tag').classList.remove('on')}
+  place(views[i]);
+  $$('#prog i').forEach((b,j)=>b.classList.toggle('d',j<=i));
+  $('#pg').textContent=views[i].map(n=>String(n).padStart(2,'0')).join('–')+' / 16';
+  $('#prev').disabled=i===0;
+  setTimeout(()=>{views[i].forEach(n=>{const p=pages[n-1];p.querySelectorAll('.pl').forEach(pl=>{sizeLine(pl);pl.querySelectorAll('img').forEach((im,k)=>setTimeout(()=>im.classList.add('in'),k*90))});(ENTER[n]||(()=>{}))(p)})},60);
+}
+function leaveAll(){$$('.pl img').forEach(i=>i.classList.remove('in'))}
+
+/* ---------- recorrido automático ---------- */
+let auto=false, timers=[];
+const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
+let runId=0;
+function clearRun(){runId++;timers.forEach(clearTimeout);timers=[]}
+async function runSteps(i){
+  const id=++runId; const steps=views[i].flatMap(n=>(STEPS[n]||[]).map(s=>({...s,n})));
+  for(const s of steps){
+    if(id!==runId||!auto)return;
+    const el=typeof s.t==='function'?s.t():$(s.t);
+    if(s.act)s.act();
+    await wait(s.pre||0); if(id!==runId)return;
+    if(el)focus(el,s.z||1.5,s.tag,s.fx); else unfocus();
+    await wait(s.d||3000);
+  }
+  if(id!==runId||!auto)return;
+  unfocus(); await wait(1400);
+  if(id!==runId||!auto)return;
+  if(vi<views.length-1){leaveAll();show(vi+1)}else{auto=false;setPlay()}
+}
+const ICON_PLAY='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',ICON_PAUSE='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+function setPlay(){$('#play').innerHTML=auto?ICON_PAUSE:ICON_PLAY;$('#play').classList.toggle('idle',!auto);$('#startChip').classList.toggle('hide',auto||vi>0)}
+
+/* ---------- narración de Lía: cada frase dispara su paso ---------- */
+const SEGS=[[1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15],[16]];
+const AUD=SEGS.map((_,k)=>{const a=new Audio(`${A}audio/lia_0${k+1}.mp3`);a.preload='auto';return a});
+let muted=false, narr=null, raf=0;
+const ICON_SND='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6.3 6.3 0 0 1 0 9"/></svg>';
+const ICON_MUTE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 6l4 4M15 6l-4 4"/></svg>';
+function setSnd(){$('#snd').innerHTML=muted?ICON_MUTE:ICON_SND;AUD.forEach(a=>a.muted=muted)}
+$('#snd').onclick=()=>{muted=!muted;setSnd()};setSnd();
+const segOfPage=p=>SEGS.findIndex(g=>g.includes(p));
+const viewOfPage=p=>views.findIndex(v=>v.includes(p));
+function cueEl(c){return typeof c.t==='function'?c.t():$(c.t)}
+window.__audit=[];let __cur=null;
+function __rect(el){if(el.classList.contains('pl')){const r=[...el.querySelectorAll('img')].filter(i=>i.offsetWidth).map(i=>i.getBoundingClientRect());if(r.length)return{left:Math.min(...r.map(q=>q.left)),top:Math.min(...r.map(q=>q.top)),right:Math.max(...r.map(q=>q.right)),bottom:Math.max(...r.map(q=>q.bottom))}}return el.getBoundingClientRect()}
+(function watch(){if(__cur&&!__cur.done&&performance.now()-__cur.t>(__cur.mv||1050)){const sp=$('#spot').getBoundingClientRect(),e=__rect(cueEl(__cur.c));
+  __cur.done=true;window.__audit.push({k:__cur.k,i:__cur.i,tag:__cur.c.tag.replace(/<[^>]+>/g,''),sp:[sp.left,sp.top,sp.right,sp.bottom],e:[e.left,e.top,e.right,e.bottom]})}requestAnimationFrame(watch)})();
+function setMove(d){const e='cubic-bezier(.22,.7,.2,1)';$('#cam').style.transition=`transform ${d}s ${e}`;
+  $('#spot').style.transition=`opacity .4s,left ${d}s ${e},top ${d}s ${e},width ${d}s ${e},height ${d}s ${e},border-width ${d}s,border-radius ${d}s`}
+function fire(c){
+  if(__cur&&!__cur.done){window.__audit.push({k:__cur.k,i:__cur.i,tag:__cur.c.tag.replace(/<[^>]+>/g,''),short:Math.round(performance.now()-__cur.t)});__cur.done=true}
+  __cur={c,t:performance.now(),k:narr?narr.k:-1,i:narr?narr.i:-1};
+  if(narr){const nx=NARR[narr.k][narr.i+1]; const gap=nx?nx.at-c.at:2; const d=Math.max(.35,Math.min(1,gap-.2)); setMove(d); __cur.mv=d*1000+60}
+  const el=cueEl(c); if(!el)return;
+  const pg=+el.closest('.page').dataset.p;
+  const me=__cur; const go=()=>{if(me)me.t=performance.now(); if(c.act)c.act(); focus(el,c.z||1.5,c.tag,c.fx)};
+  if(!views[vi].includes(pg)){
+    const nx=narr&&NARR[narr.k][narr.i+1]; const gap=nx?nx.at-c.at:9;
+    if(gap<1.4){ if(me)me.done=true; return }   // en celular: no se cambia de página para un instante; el recuadro sigue fiel a lo visible
+    leaveAll();show(viewOfPage(pg),true);setMove(Math.max(.35,Math.min(1,gap-.85)));if(me)me.mv=Math.max(.35,Math.min(1,gap-.85))*1000+60;narr.hold=setTimeout(go,600)} else go();
+}
+function tick(){
+  if(!narr||!auto)return;
+  const a=AUD[narr.k], t=narr.clock?(performance.now()-narr.t0)/1000:a.currentTime;
+  const cues=NARR[narr.k];
+  while(narr.i<cues.length&&t+LEAD>=cues[narr.i].at){fire(cues[narr.i]);narr.i++}
+  const end=narr.clock?t>=narr.dur:a.ended;
+  if(end){narr.done=true;const me=narr,k=narr.k;timers.push(setTimeout(()=>{if(!auto||narr!==me)return;unfocus();
+      timers.push(setTimeout(()=>{if(!auto||narr!==me)return; if(k<SEGS.length-1)playSeg(k+1); else {auto=false;narr=null;setPlay()}},900))},700+(POST[k]||0)));return}
+  raf=requestAnimationFrame(tick);
+}
+const PRE={}, POST={1:1000}, LEAD=.3; // pausa antes de la voz (ms) y adelanto del recuadro (s)
+function playSeg(k,from){
+  stopNarr(); const a=AUD[k];
+  narr={k,i:0,clock:false,t0:0,dur:a.duration||NDUR[k]};
+  $$('.page.hold').forEach(x=>x.classList.remove('hold')); if(k===1)pages[1].classList.add('hold'); // la página 2 aparece hasta su turno
+  const fe=NARR[k][0]&&cueEl(NARR[k][0]); const pg0=fe&&fe.closest('.page')?+fe.closest('.page').dataset.p:SEGS[k][0]; // abrir en la página del primer señalamiento
+  const v=viewOfPage(pg0); if(v!==vi||from==='nav'){leaveAll();show(v,true)}
+  if(views[v].length>1&&pg0!==views[v][0]){setMove(.01);focus(pages[pg0-1],1,'');$('#spot').className=''} // regla: no mostrar la página siguiente antes de tiempo
+  timers.push(setTimeout(()=>{if(!auto||!narr||narr.k!==k)return; a.currentTime=0;
+    a.play().then(()=>{raf=requestAnimationFrame(tick)}).catch(()=>{narr.clock=true;narr.t0=performance.now();narr.dur=NDUR[k];raf=requestAnimationFrame(tick)})},750+(PRE[k]||0)));
+}
+function stopNarr(){cancelAnimationFrame(raf);if(narr){clearTimeout(narr.hold);AUD[narr.k].pause()}}
+function startAuto(){
+  auto=true;setPlay();if(typeof close360==='function')close360();
+  const k=segOfPage(views[vi][0]);
+  if(narr&&narr.k===k&&!narr.done&&narr.i>0){ // reanudar donde se pausó
+    if(narr.k===1&&narr.i<=4)pages[1].classList.add('hold');
+    const a=AUD[narr.k]; if(narr.clock){narr.t0=performance.now()-narr.pt*1000;raf=requestAnimationFrame(tick)} else a.play().then(()=>raf=requestAnimationFrame(tick)).catch(()=>{})
+  } else playSeg(k);
+}
+function stopAuto(){$$('.page.hold').forEach(x=>x.classList.remove('hold'));auto=false;if(narr){narr.pt=narr.clock?(performance.now()-narr.t0)/1000:AUD[narr.k].currentTime}cancelAnimationFrame(raf);if(narr)AUD[narr.k].pause();clearRun();setPlay()}
+$('#play').onclick=()=>auto?(stopAuto(),unfocus()):startAuto();
+$('#startChip').onclick=startAuto;
+$('#next').onclick=()=>{const a=auto;stopNarr();narr=null;clearRun();leaveAll();show(vi+1);if(a){auto=true;playSeg(segOfPage(views[vi][0]))}};
+$('#prev').onclick=()=>{const a=auto;stopNarr();narr=null;clearRun();leaveAll();show(vi-1);if(a){auto=true;playSeg(segOfPage(views[vi][0]))}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click();if(e.key===' '){e.preventDefault();$('#play').click()}});
+$('#stage').addEventListener('pointerdown',e=>{if(e.isTrusted&&auto){stopAuto();unfocus()}});
+
+/* guion de cámara amarrado a la voz (segundos dentro de cada audio) */
+const NDUR=[10.03, 12.83, 20.11, 14.03, 11.89, 12.93, 9.56, 15.07, 6.84];
+const pick=(sel,i)=>()=>$(sel).querySelectorAll('img')[i];
+const NARR=[
+ [ {at:0.0,t:'#c42',z:1.8,tag:'<b>42</b> productos',fx:'blink',act:()=>{const e=$('#c42');e.dataset.count=42;count(e)}},
+   {at:1.55,t:'#coverPL',z:1.15,tag:'<b>4</b> líneas'},
+   {at:4.1,t:'#coverPL',z:1.15,tag:'Lista para rotar en <b>su anaquel</b>',fx:'pulse'},
+   {at:6.3,t:'#coverKai',z:2.4,tag:'Lía · <b>embajadora de KAI</b>'},
+   {at:8.6,t:'#coverLogo',z:1.6,tag:'<b>Clean Vide</b>',fx:'pulse'} ],
+ [ {at:0.0,t:()=>$('#cell1 .pl'),z:1.7,tag:'Jabón para manos · <b>20</b>'},
+   {at:1.75,t:()=>$('#cell2 .pl'),z:1.7,tag:'Shampoo SERENZA · <b>10</b>'},
+   {at:2.6,t:()=>$('#cell3 .pl'),z:1.7,tag:'Crema SERENZA · <b>8</b>'},
+   {at:4.5,t:()=>$('#cell4 .pl'),z:1.7,tag:'Alcohol PAME · <b>4</b>'},
+   {at:6.0,t:'#n4',z:1.3,tag:'<b>4</b> categorías de alta rotación',fx:'pulse',act:()=>pages[1].classList.remove('hold')},
+   {at:10.2,t:'#lblKai',z:2.6,tag:'Un solo contacto: <b>KAI</b>',fx:'blink'},
+   {at:11.85,t:'[data-p="2"]',z:1,tag:'<b>4</b> categorías · un solo contacto'} ],
+ [ {at:0.0,t:'#jm20',z:1.5,tag:'<b>20</b> presentaciones',fx:'blink'},
+   {at:3.75,t:pick('#jmBottles',0),z:2.0,tag:'Botella <b>500 ml</b>'},
+   {at:5.45,t:pick('#jmBottles',1),z:2.0,tag:'Botella <b>1 L</b>'},
+   {at:6.4,t:pick('#jmBottles',2),z:2.0,tag:'Botella <b>2 L</b>'},
+   {at:7.5,t:'#L1',z:1.6,tag:'<b>Humectante · antibacterial · natural</b>',fx:'pulse',act:()=>loupe('L1',true)},
+   {at:10.7,t:'#jmFrame',z:1.1,tag:'<b>4 aromas</b>'},
+   {at:11.8,t:'#jmFrame',z:1.1,tag:'<b>Blueberry</b>',act:()=>jmSet(JM[0])},
+   {at:12.7,t:'#jmFrame',z:1.1,tag:'<b>Coco</b>',act:()=>jmSet(JM[1])},
+   {at:13.4,t:'#jmFrame',z:1.1,tag:'<b>Durazno</b>',act:()=>jmSet(JM[2])},
+   {at:14.15,t:'#jmFrame',z:1.1,tag:'<b>Manzana verde</b>',act:()=>jmSet(JM[3])},
+   {at:16.2,t:'#jmPouches',z:1.25,tag:'Recarga',act:()=>jmSet(JM[0])},
+   {at:17.5,t:pick('#jmPouches',0),z:1.8,tag:'Bolsa <b>500 ml</b>'},
+   {at:19.15,t:pick('#jmPouches',1),z:1.8,tag:'Bolsa <b>1 L</b>'} ],
+ [ {at:0.0,t:'#shSpin',z:1.15,tag:'SERENZA · <b>línea capilar</b>',act:()=>shS.spinOnce()},
+   {at:2.3,t:'#sh10',z:1.6,tag:'<b>10</b> presentaciones',fx:'blink'},
+   {at:4.35,t:'#shTog [data-s="1L"]',z:2.2,tag:'<b>1 L</b>'},
+   {at:5.1,t:'#shTog [data-s="500ml"]',z:2.2,tag:'<b>500 ml</b>',act:()=>shS.setSize('500ml')},
+   {at:6.65,t:()=>mode==='m'?$('#shSpin'):$('#shStage'),z:1.7,tag:'<b>Manzana</b>',act:()=>{shS.setSize('1L');shPick('manzana')}},
+   {at:7.7,t:()=>mode==='m'?$('#shSpin'):$('#shStage'),z:1.7,tag:'<b>Frutos rojos</b>',act:()=>shPick('frutosrojos')},
+   {at:8.8,t:()=>mode==='m'?$('#shSpin'):$('#shStage'),z:1.7,tag:'<b>Florales</b>',act:()=>shPick('florales')},
+   {at:9.75,t:()=>mode==='m'?$('#shSpin'):$('#shStage'),z:1.7,tag:'<b>Miel</b>',act:()=>shPick('miel')},
+   {at:10.35,t:()=>mode==='m'?$('#shSpin'):$('#shStage'),z:1.7,tag:'<b>Argán</b>',act:()=>shPick('argan')},
+   {at:11.4,t:'#shSpin',z:1.15,tag:'Se vende sola <b>desde el anaquel</b>',fx:'pulse',act:()=>shS.spinOnce()} ],
+ [ {at:0.0,t:'#crSpin',z:1.15,tag:'Crema corporal <b>SERENZA</b>',act:()=>crS.spinOnce()},
+   {at:3.2,t:'#cr8',z:1.6,tag:'<b>8</b> presentaciones',fx:'blink'},
+   {at:5.7,t:'#crStage',z:1.7,tag:'<b>Rosas</b>',act:()=>crPick('rosas')},
+   {at:6.6,t:'#crStage',z:1.7,tag:'<b>Clásica</b>',act:()=>crPick('clasica')},
+   {at:7.55,t:'#crStage',z:1.7,tag:'<b>Sábila</b>',act:()=>crPick('sabila')},
+   {at:8.25,t:'#crStage',z:1.7,tag:'<b>Coco</b>',act:()=>crPick('coco')},
+   {at:9.55,t:'#crTog [data-s="1L"]',z:2.2,tag:'<b>1 L</b>',act:()=>crS.setSize('1L')},
+   {at:10.35,t:'#crTog [data-s="500ml"]',z:2.2,tag:'<b>500 ml</b>',act:()=>crS.setSize('500ml')} ],
+ [ {at:0.0,t:'#pameLine',z:1.2,tag:'Alcohol etílico <b>PAME</b>'},
+   {at:1.3,t:'#p70',z:1.5,tag:'<b>70°</b>',fx:'blink'},
+   {at:3.1,t:'#pameLine',z:1.2,tag:'<b>4</b> tamaños'},
+   {at:5.75,t:pick('#pameLine',0),z:1.9,tag:'<b>150 ml</b>'},
+   {at:6.95,t:pick('#pameLine',1),z:1.9,tag:'<b>250 ml</b>'},
+   {at:8.3,t:pick('#pameLine',2),z:1.9,tag:'<b>500 ml</b>'},
+   {at:9.9,t:pick('#pameLine',3),z:1.9,tag:'<b>1 L</b>'},
+   {at:11.5,t:'#paSpin',z:1.15,tag:'Con su <b>código de barras</b>',act:()=>paS.spinOnce()} ],
+ [ {at:0.0,t:'#shelfL',z:1.05,tag:'<b>Su anaquel</b>',act:()=>{shelfFill($('#shelfL'),0);shelfFill($('#shelfR'),400)}},
+   {at:1.75,t:()=>$$('#shelfL .shelf')[0],z:1.3,tag:'Jabón · <b>Blueberry</b>'},
+   {at:2.2,t:()=>$$('#shelfL .shelf')[1],z:1.3,tag:'Jabón · <b>Coco</b>'},
+   {at:2.65,t:()=>$$('#shelfL .shelf')[2],z:1.3,tag:'Jabón · <b>Durazno</b>'},
+   {at:3.1,t:()=>$$('#shelfL .shelf')[3],z:1.3,tag:'Jabón · <b>Manzana verde</b>'},
+   {at:3.55,t:()=>$$('#shelfR .shelf')[0],z:1.3,tag:'SERENZA · <b>Shampoo</b>'},
+   {at:4.0,t:()=>$$('#shelfR .shelf')[1],z:1.3,tag:'SERENZA · <b>Crema corporal</b>'},
+   {at:4.45,t:()=>$$('#shelfR .shelf')[2],z:1.3,tag:'<b>Alcohol PAME</b>'},
+   {at:4.9,t:()=>$$('#shelfR .shelf')[3],z:1.3,tag:'<b>Bolsas de recarga</b>'},
+   {at:5.4,t:'#shelfR',z:1.05,tag:'Llenan <b>el espacio</b>',fx:'pulse'},
+   {at:6.5,t:()=>$$('#shelfL .shelf')[0],z:1.3,tag:'Por <b>familia</b>'},
+   {at:7.45,t:()=>$$('#shelfL .shelf .pl')[1],z:1.5,tag:'Del formato <b>chico al grande</b>'} ],
+ [ {at:0.0,t:'#lblWaldos',z:2.4,tag:'Cadena nacional · <b>Waldo\'s</b>'},
+   {at:3.75,t:'#n20k',z:1.3,tag:'Piezas <b>por producto</b>, cada mes',fx:'blink',act:()=>count($('#n20k'))},
+   {at:7.0,t:'#n20k',z:1.3,tag:'Escala que <b>Clean Vide ya surte</b>',fx:'pulse'},
+   {at:10.7,t:'#pallet',z:1.3,tag:'Pedido de arranque <b>por línea</b>',act:palletBuild},
+   {at:12.75,t:'#olist',z:1.5,tag:'Seguimiento <b>de principio a fin</b>'} ],
+ [ {at:0.0,t:'#backKai',z:2.4,tag:'Usted habla con <b>KAI</b>'},
+   {at:4.1,t:'#cta',z:1.4,tag:'Solicite su <b>cotización</b>',fx:'pulse'} ]
+];
+
+/* ---------- jabón ---------- */
+const JM=[{k:'blueberry',n:'Blueberry',c:'#4B67B5'},{k:'coconut',n:'Coco',c:'#A0785A'},{k:'peaches',n:'Durazno',c:'#E8875A'},{k:'greenapple',n:'Manzana verde',c:'#5FA040'}];
+let jmA=JM[0];
+$('#jmSw').innerHTML=JM.map(a=>`<button class="sw" data-k="${a.k}" style="background:${a.c}" aria-label="${a.n}"></button>`).join('');
+function jmSet(a){jmA=a;$$('#jmSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.k===a.k));$('#jmName').textContent=a.n;
+  ['#jmBottles','#jmPouches'].forEach(s=>$(s).querySelectorAll('img').forEach(im=>{im.style.opacity=0;setTimeout(()=>{const n=`jm_${a.k}_${im.dataset.f}`;im.dataset.n=n;im.src=src(n);updLoupes();im.onload=()=>{im.style.opacity=''};},260)}));
+  updLoupes();}
+$$('#jmSw .sw').forEach(b=>b.onclick=()=>jmSet(JM.find(a=>a.k===b.dataset.k)));
+$$('#jmSw .sw')[0].classList.add('on');
+/* jabón: círculos de aroma en la página de bolsas y visor 360 (botellas y bolsas) */
+$('#jmSw5').innerHTML=JM.map(a=>`<button class="dot" data-k="${a.k}" style="background:${a.c}" aria-label="${a.n}" title="${a.n}"></button>`).join('');
+$('#jmVDots').innerHTML=$('#jmSw5').innerHTML;
+const JMF={'500ml':[242,21],'1L':[262,24.87],'2L':[272,25.31],'bolsa500':[864,23.5],'bolsa1L':[906,26]};
+const jmS=spinner({el:'#jmSpin',tog:'#jmTog',line:'jabon',list:JM,size0:'1L',rev:s=>!s.startsWith('bolsa'),key:a=>a.k+'_',scale:s=>JMF[s][1]/26,ratio:s=>JMF[s][0]/700});
+function jmSync(a){['#jmSw5','#jmVDots'].forEach(q=>$$(q+' .dot').forEach(d=>d.classList.toggle('on',d.dataset.k===a.k)));$('#jmVName').textContent=a.n;$('#jmVName').style.color=a.c}
+const _jmSet=jmSet; jmSet=function(a){_jmSet(a);jmSync(a);if($('#v360').classList.contains('on'))jmS.setSel(a)};
+['#jmSw5','#jmVDots'].forEach(q=>$$(q+' .dot').forEach(d=>d.onclick=()=>{if(auto){stopAuto();unfocus()}jmSet(JM.find(a=>a.k===d.dataset.k))}));
+$$('#jmSw .sw').forEach(b=>b.onclick=()=>{if(auto){stopAuto();unfocus()}jmSet(JM.find(a=>a.k===b.dataset.k))});
+jmSync(JM[0]);
+function open360(size){if(auto){stopAuto();unfocus()}const v=$('#v360');v.classList.add('on');v.setAttribute('aria-hidden','false');jmS.setSel(jmA);jmS.setSize(size);requestAnimationFrame(()=>{jmS.enter()})}
+function close360(){const v=$('#v360');v.classList.remove('on');v.setAttribute('aria-hidden','true')}
+$('#v360 .v-x').onclick=close360; $('#v360').addEventListener('click',e=>{if(e.target.id==='v360')close360()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close360()},true);
+$$('.b360').forEach(b=>b.onclick=e=>{e.stopPropagation();open360(b.dataset.open)});
+const JMMAP={'500ml':'500ml','1L':'1L','2L':'2L','bolsa600':'bolsa500','bolsa1L':'bolsa1L'};
+['#jmBottles','#jmPouches'].forEach(q=>$(q).addEventListener('click',e=>{const im=e.target.closest('img');if(im)open360(JMMAP[im.dataset.f])}));
+window.__open360=open360;
+function jmK(){ // misma escala física para botellas y bolsas
+  const pb=$('#jmBottles'),pp=$('#jmPouches');[pb,pp].forEach(p=>{p.dataset.k='';p.dataset.fit=''});
+  const kb=sizeLine(pb),kp=sizeLine(pp),k=Math.min(kb,kp);pb.dataset.k=k;pp.dataset.k=k;delete pb.dataset.fit;delete pp.dataset.fit;sizeLine(pb);sizeLine(pp);return k}
+/* lupas: círculo sobre el detalle + ampliación */
+const LOUPES=[
+ {id:'L1',page:4,pl:'#jmBottles',i:1,hd:[.45,.80],fx:.5,fy:.615,fw:.62,size:250,mag:3.1,pos:{left:540,top:70}},
+ {id:'L2',page:5,pl:'#jmPouches',i:1,hd:[.62,.92],fx:.5,fy:.765,fw:.5,size:270,mag:2.6,pos:{left:520,top:120}}];
+LOUPES.forEach(L=>{const p=pages[L.page-1];
+  const d=document.createElement('div');d.className='loupe';d.id=L.id;Object.assign(d.style,{left:L.pos.left+'px',top:L.pos.top+'px',width:L.size+'px',height:L.size+'px'});p.appendChild(d);
+  const w=document.createElementNS('http://www.w3.org/2000/svg','svg');w.setAttribute('class','lwire');w.id=L.id+'w';Object.assign(w.style,{left:0,top:0,width:'850px',height:'1100px'});w.innerHTML='<line/><circle r="26"/>';p.appendChild(w)});
+function updLoupes(){LOUPES.forEach(L=>{const p=pages[L.page-1],pl=$(L.pl),im=pl.querySelectorAll('img')[L.i];if(!im||!im.style.height)return;
+  const ph=parseFloat(im.style.height),pw=parseFloat(im.style.width);
+  const ix=im.offsetLeft+pl.offsetLeft, iy=im.offsetTop+pl.offsetTop;
+  const px=ix+pw*L.fx, py=iy+ph*L.fy;
+  const d=$('#'+L.id), mag=L.mag;
+  if(L.hd){ // vista de lupa pre-renderizada en alta resolución desde la etiqueta original
+    d.style.backgroundImage=`url(${A}hd/loupe_${im.dataset.n.replace(/^jm_/,'')}.webp)`;d.style.backgroundSize='100% 100%';d.style.backgroundPosition='center';}
+  else{d.style.backgroundImage=`url(${im.src||src(im.dataset.n)})`;d.style.backgroundSize=`${pw*mag}px ${ph*mag}px`;
+  d.style.backgroundPosition=`${L.size/2-pw*L.fx*mag}px ${L.size/2-ph*L.fy*mag}px`;}
+  const cx=L.pos.left+L.size/2, cy=L.pos.top+L.size/2, w=$('#'+L.id+'w');
+  const ln=w.querySelector('line'),c=w.querySelector('circle');
+  const ang=Math.atan2(py-cy,px-cx), r0=L.size/2+8;
+  ln.setAttribute('x1',cx+Math.cos(ang)*r0);ln.setAttribute('y1',cy+Math.sin(ang)*r0);ln.setAttribute('x2',px-Math.cos(ang)*26);ln.setAttribute('y2',py-Math.sin(ang)*26);
+  c.setAttribute('cx',px);c.setAttribute('cy',py);})}
+function loupe(id,on){$('#'+id).classList.toggle('on',on);$('#'+id+'w').classList.toggle('on',on)}
+ENTER[4]=()=>{jmK();captions($('#jmBottles'),$('#jmBotCaps'),['500 ml','1 L','2 L'],14);updLoupes();loupe('L1',false);timers.push(setTimeout(()=>{updLoupes();loupe('L1',true)},1100))};
+ENTER[5]=()=>{jmK();captions($('#jmPouches'),$('#jmPouCaps'),['Bolsa 500 ml','Bolsa 1 L'],14);updLoupes();loupe('L2',false);timers.push(setTimeout(()=>{updLoupes();loupe('L2',true)},1300))};
+
+/* ---------- giros 360 ---------- */
+function spinner(cfg){ // giro 360 suave: una vuelta relajada de 2 s, del frente al frente, con fundido entre cuadros
+  const N=36,DUR=2000,el=$(cfg.el),sp=el.querySelector('.sp');
+  const sp2=sp.cloneNode();sp2.style.pointerEvents='none';sp.after(sp2);
+  let p=0,size=cfg.size0,sel=cfg.list[0],anim=null,cur='';
+  const rev=()=>cfg.rev?cfg.rev(size):false;   // todos los giros en la misma dirección
+  const url=()=>`${A}sp/${cfg.line}_${cfg.key(sel)}${size}.jpg`;
+  const cache={};function load(u,cb){if(cache[u]===true)return cb&&cb();if(!cache[u]){cache[u]=[];const i=new Image();i.onload=()=>{const q=cache[u];cache[u]=true;q.forEach(f=>f())};i.src=u}if(cb)cache[u].push(cb)}
+  const pos=i=>{const m=rev()?(N-i)%N:i;return `${(m%6)*20}% ${Math.floor(m/6)*20}%`};
+  function paint(){const q=((p%N)+N)%N,i=Math.floor(q),t=q-i;
+    sp.style.backgroundPosition=pos(i);sp2.style.backgroundPosition=pos((i+1)%N);sp2.style.opacity=t.toFixed(3)}
+  function show(){const u=url();if(u!==cur){load(u,()=>{if(url()!==u)return;
+      let g=null;if(cur&&!anim){g=sp.cloneNode();g.style.backgroundImage=`url(${cur})`;g.style.transition='opacity .4s';g.style.pointerEvents='none';sp2.after(g)} // fundido suave entre aromas
+      cur=u;sp.style.backgroundImage=sp2.style.backgroundImage=`url(${u})`;paint();
+      if(g){requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.opacity=0;setTimeout(()=>g.remove(),450)}))}})}paint()}
+  const fitH=()=>{const H=el.clientHeight;const r=cfg.scale(size);[sp,sp2].forEach(x=>{x.style.height=(H*r)+'px';x.style.width=(H*r*cfg.ratio(size))+'px'})};
+  const ease=x=>.5-.5*Math.cos(Math.PI*x);
+  function tween(from,to,ms,done){stop();const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);p=from+(to-from)*ease(k);paint();if(k<1)anim=requestAnimationFrame(st);else{anim=null;p=((Math.round(to)%N)+N)%N;paint();done&&done()}};anim=requestAnimationFrame(st)}
+  function stop(){if(anim){cancelAnimationFrame(anim);anim=null}}
+  function spinOnce(){if(anim)return;load(url(),()=>{if(anim)return;p=0;tween(0,N,DUR)})}
+  function home(){const tgt=Math.round(p/N)*N;if(Math.abs(tgt-p)<.01){p=0;paint();return}tween(p,tgt,Math.max(350,Math.abs(tgt-p)/N*DUR))}
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,p};el.setPointerCapture(e.pointerId);stop()});
+  el.addEventListener('pointermove',e=>{if(!drag)return;p=drag.p-(e.clientX-drag.x)/8;paint()});
+  const rel=()=>{if(!drag)return;drag=null;home()};
+  el.addEventListener('pointerup',rel);el.addEventListener('pointercancel',rel);
+  const tog=$(cfg.tog);
+  tog.querySelectorAll('button').forEach(b=>b.onclick=()=>setSize(b.dataset.s));
+  function setSize(s){size=s;stop();p=0;tog.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s===s));fitH();show()}
+  function setSel(a,spin){sel=a;stop();p=0;show();if(spin)spinOnce()} // al cambiar de aroma solo cambia la imagen, de frente
+  function preload(){cfg.list.forEach(a=>load(`${A}sp/${cfg.line}_${cfg.key(a)}${size}.jpg`))}
+  return {enter(){fitH();show();preload();spinOnce()},setSel,setSize,spinOnce,preload,get sel(){return sel}};
+}
+const SH=[{k:'manzana',n:'Manzana',c:'#5E9632'},{k:'frutosrojos',n:'Frutos rojos',c:'#C4162F'},{k:'florales',n:'Florales',c:'#C94F80'},{k:'miel',n:'Miel',c:'#C98A1E'},{k:'argan',n:'Argán',c:'#9A6227'}];
+const CR=[{k:'rosas',n:'Rosas',c:'#C97A90'},{k:'clasica',n:'Clásica',c:'#8C857C'},{k:'sabila',n:'Sábila',c:'#5F9147'},{k:'coco',n:'Coco',c:'#A27B54'}];
+const PA=[{k:'',n:'PAME'}];
+const SPW={shampoo:250/640,crema:210/640};
+const shS=spinner({el:'#shSpin',tog:'#shTog',line:'shampoo',list:SH,size0:'1L',key:a=>a.k+'_',scale:s=>s==='1L'?1:.82,ratio:()=>SPW.shampoo});
+const crS=spinner({el:'#crSpin',tog:'#crTog',line:'crema',list:CR,size0:'1L',key:a=>a.k+'_',scale:s=>s==='1L'?1:.82,ratio:()=>SPW.crema});
+const PAR={'1L':[250,1],'500ml':[199,23.84/25.29],'250ml':[226,17.51/25.29],'150ml':[263,14.97/25.29]};
+const paS=spinner({el:'#paSpin',tog:'#paTog',line:'pame',rev:()=>true,list:PA,size0:'1L',key:()=>'',scale:s=>PAR[s][1],ratio:s=>PAR[s][0]/700});
+function rows(box,list,line,spin,numEl){ // selector de aromas por círculos de color, como SERENZA
+  const id=box.id.slice(0,2), nameEl=$('#'+id+'Name'), stage=$('#'+id+'Stage');
+  const boxes=[box,$('#'+id+'Dots360')];
+  boxes.forEach(b=>{b.innerHTML=list.map((a,i)=>`<button class="dot${i?'':' on'}" data-k="${a.k}" style="background:${a.c}" aria-label="${a.n}" title="${a.n}"></button>`).join('');
+    b.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{if(auto){stopAuto();unfocus()}pick(d.dataset.k)})});
+  function pick(k){const a=list.find(x=>x.k===k);
+    boxes.forEach(b=>b.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',d.dataset.k===k)));
+    nameEl.textContent=a.n; nameEl.style.color=a.c; $(numEl).style.color=a.c;
+    const ims=stage.querySelectorAll('img');
+    ims[0].dataset.n=`srz_${line}_${k}_1L`;ims[1].dataset.n=`srz_${line}_${k}_500ml`;
+    ims.forEach(im=>{im.src=src(im.dataset.n)});sizeLine(stage);
+    spin.setSel(a)}
+  nameEl.textContent=list[0].n; nameEl.style.color=list[0].c;
+  return pick;
+}
+[['shampoo',SH],['crema',CR]].forEach(([l,L])=>L.forEach(a=>['1L','500ml'].forEach(z=>{const i=new Image();i.src=src(`srz_${l}_${a.k}_${z}`)})));
+const shPick=rows($('#shDots'),SH,'shampoo',shS,'#sh10');
+const crPick=rows($('#crDots'),CR,'crema',crS,'#cr8');
+ENTER[6]=()=>shS.enter(); ENTER[9]=()=>crS.enter(); ENTER[11]=()=>paS.enter();
+
+/* ---------- PAME ---------- */
+const PAD=[['150 ml','Impulso','7501021590424'],['250 ml','Entrada','7501021590431'],['500 ml','Estándar','7501021590448'],['1 L','Rendimiento','7501021590455']];
+ENTER[10]=()=>{const pl=$('#pameLine');sizeLine(pl);const box=$('#pameCaps');box.innerHTML='';const page=pl.closest('.page').getBoundingClientRect(),s=page.width/850;
+  pl.querySelectorAll('img').forEach((im,j)=>{const r=im.getBoundingClientRect();const c=document.createElement('div');c.className='ab';c.style.cssText=`left:${(r.left+r.width/2-page.left)/s}px;top:${pl.offsetTop+pl.offsetHeight+20}px;transform:translateX(-50%);text-align:center`;
+    c.innerHTML=`<div style="font:600 30px/1 var(--disp);color:var(--navy)">${PAD[j][0]}</div><div class="cap" style="position:static;margin-top:8px">${PAD[j][1]}</div><div style="font:500 11px var(--sans);letter-spacing:.08em;color:#9AA2A4;margin-top:6px">${PAD[j][2]}</div>`;box.appendChild(c)})};
+
+/* ---------- anaquel ---------- */
+function shelfBuild(box,spec){box.innerHTML='';const top=20,bot=930,h=(bot-top)/spec.length;
+  spec.forEach((s,i)=>{const d=document.createElement('div');d.className='shelf';d.style.top=(top+i*h)+'px';d.style.height=h+'px';
+    d.innerHTML=`<div class="pl" data-fit="1" data-kmax="${s.kmax||99}" style="top:10px;gap:${s.gap||4}px">${s.items.map(n=>`<img data-n="${n}">`).join('')}</div><div class="board"></div><div class="rail" style="background:${s.c}"><em>${s.label}</em></div>`;box.appendChild(d)})}
+const JF=['500ml','1L','2L','bolsa1L','bolsa600'];
+shelfBuild($('#shelfL'),JM.map(a=>({c:a.c,label:'Jabón para manos · '+a.n,items:JF.map(f=>`jm_${a.k}_${f}`),kmax:7.3})));
+shelfBuild($('#shelfR'),[
+ {c:'#C4162F',label:'SERENZA · Shampoo',items:SH.flatMap(a=>[`srz_shampoo_${a.k}_500ml`,`srz_shampoo_${a.k}_1L`]),kmax:7.3,gap:2},
+ {c:'#C97A90',label:'SERENZA · Crema corporal',items:CR.flatMap(a=>[`srz_crema_${a.k}_500ml`,`srz_crema_${a.k}_1L`]),kmax:7.3},
+ {c:'#2457A6',label:'Alcohol PAME',items:['150ml','150ml','250ml','250ml','500ml','500ml','1L','1L'].map(s=>'pame_'+s),kmax:7.3,gap:10},
+ {c:'#DB9305',label:'Bolsas de recarga · jabón',items:JM.flatMap(a=>[`jm_${a.k}_bolsa600`]),kmax:7.3,gap:26}]);
+function shelfFill(box,startDelay=0){box.querySelectorAll('img').forEach((im,j)=>{im.classList.remove('in');timers.push(setTimeout(()=>im.classList.add('in'),startDelay+j*70))})}
+
+/* ---------- pedido ---------- */
+const OL=[{n:'Jabón líquido para manos',c:'#4B67B5',k:20},{n:'SERENZA · Shampoo',c:'#C4162F',k:10},{n:'SERENZA · Crema corporal',c:'#C97A90',k:8},{n:'PAME · Alcohol 70°',c:'#2457A6',k:4}];
+$('#olist').innerHTML=OL.map(o=>`<div style="display:grid;grid-template-columns:16px 1fr auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font:500 17px var(--sans)"><i style="width:12px;height:12px;border-radius:2px;background:var(--navy)"></i><span>${o.n}</span><span style="font:600 12px var(--sans);letter-spacing:.16em;color:#7F8C8D">${o.k} PRODUCTOS</span></div>`).join('');
+(function(){const P=$('#pallet');const cols=4,rowsN=4,bw=118,bh=84,ox=40,oy=470-26-bh;let html='',order=[];
+  const colors=[];OL.forEach(o=>{for(let i=0;i<Math.round(o.k*16/42)||0;i++)colors.push(o.c)});while(colors.length<16)colors.push(OL[0].c);
+  for(let r=0;r<rowsN;r++)for(let c=0;c<cols;c++){const i=r*cols+c;html+=`<div class="box" style="--c:${colors[15-i]};left:${ox+c*bw}px;top:${oy-r*bh}px"><i></i></div>`}
+  html+=`<div class="skid" style="left:${ox-8}px;top:${470-26}px;width:${cols*bw+16}px"></div>`;P.innerHTML=html})();
+function palletBuild(){const bs=[...$('#pallet').querySelectorAll('.box')];bs.forEach(b=>b.classList.remove('in'));bs.forEach((b,j)=>timers.push(setTimeout(()=>b.classList.add('in'),300+j*140)))}
+ENTER[15]=palletBuild;
+/* contadores */
+function count(el){if(!el.style.width){el.style.width=el.offsetWidth+'px'}const to=+el.dataset.count,t0=performance.now(),d=1600;const f=t=>{const p=Math.min(1,(t-t0)/d),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('en-US');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ENTER[14]=p=>p.querySelectorAll('[data-count]').forEach(count);
+ENTER[12]=()=>shelfFill($('#shelfL'),300);ENTER[13]=()=>shelfFill($('#shelfR'),mode==='m'?300:1800);
+
+/* ---------- guion de cámara por página ---------- */
+const im=(sel,i)=>()=>$(sel).querySelectorAll('img')[i];
+STEPS[1]=[{t:'#c42',z:1.8,tag:'<b>42</b> productos listos para su anaquel',fx:'blink',d:3200},
+ {t:im('#coverPL',0),z:2,tag:'Jabón líquido para manos · <b>20</b>',d:2400},{t:im('#coverPL',1),z:2,tag:'SERENZA · Shampoo · <b>10</b>',d:2400},
+ {t:im('#coverPL',2),z:2,tag:'SERENZA · Crema corporal · <b>8</b>',d:2400},{t:im('#coverPL',3),z:2,tag:'PAME · Alcohol 70° · <b>4</b>',d:2400}];
+STEPS[2]=[{t:'#n4',z:1.3,tag:'<b>4</b> líneas, una sola marca',fx:'pulse',d:3000}];
+STEPS[3]=[1,2,3,4].map((c,i)=>({t:'#cell'+c,z:1.7,tag:['Jabón para manos · <b>5 formatos</b>','Shampoo · <b>5 aromas</b>','Crema corporal · <b>4 aromas</b>','Alcohol · <b>4 tamaños</b>'][i],d:2600}));
+STEPS[4]=[{t:'#jmBottles',z:1.3,tag:'Botella de <b>500 ml, 1 L y 2 L</b>',d:3000},
+ {t:'#L1',act:()=>loupe('L1',true),pre:500,z:1.6,tag:'<b>Humectante · antibacterial · natural</b>',fx:'pulse',d:3400},
+ {t:'#jmBottles',act:()=>jmSet(JM[1]),pre:400,z:1.2,tag:'Aroma <b>Coco</b>',d:2400},
+ {t:'#jmBottles',act:()=>jmSet(JM[2]),pre:400,z:1.2,tag:'Aroma <b>Durazno</b>',d:2400},
+ {t:'#jmBottles',act:()=>jmSet(JM[3]),pre:400,z:1.2,tag:'Aroma <b>Manzana verde</b>',d:2400},
+ {t:'#jmSw',act:()=>jmSet(JM[0]),pre:300,z:1.8,tag:'<b>4 aromas</b> en cada formato',fx:'blink',d:2600}];
+STEPS[5]=[{t:'#jmPouches',z:1.25,tag:'Bolsa de recarga · <b>500 ml y 1 L</b>',fx:'blink',d:3000},
+ {t:'#L2',act:()=>loupe('L2',true),pre:500,z:1.6,tag:'El mismo jabón, <b>en recarga</b>',fx:'pulse',d:3200}];
+STEPS[6]=[{t:'#shSpin',act:()=>shS.spinOnce(),z:1.15,tag:'Gire la botella <b>360°</b>',d:3200}];
+STEPS[7]=SH.map(a=>({t:'#shStage',act:()=>shPick(a.k),z:1.7,tag:`Shampoo <b>${a.n}</b>`,d:2000}));
+STEPS[7].push({t:'#shTog',act:()=>shS.setSize('500ml'),z:2,tag:'También en <b>500 ml</b>',fx:'blink',d:2600},{t:'#shSpin',act:()=>{shS.setSize('1L');shPick('manzana')},z:1.1,d:1400});
+STEPS[8]=CR.map(a=>({t:'#crStage',act:()=>crPick(a.k),z:1.7,tag:`Crema <b>${a.n}</b>`,d:2000}));
+STEPS[9]=[{t:'#crSpin',act:()=>crS.spinOnce(),z:1.15,tag:'Gire la botella <b>360°</b>',d:3000},{t:'#crTog',act:()=>crS.setSize('500ml'),z:2,tag:'También en <b>500 ml</b>',fx:'blink',d:2400},{t:'#crSpin',act:()=>{crS.setSize('1L');crPick('rosas')},z:1.1,d:1200}];
+STEPS[10]=[0,1,2,3].map(i=>({t:im('#pameLine',i),z:1.9,tag:`<b>${PAD[i][0]}</b> · ${PAD[i][1]}`,d:2200}));
+STEPS[11]=[{t:'#paSpin',act:()=>paS.spinOnce(),z:1.15,tag:'Frente y reverso, <b>360°</b>',d:3200},
+ ...['150ml','250ml','500ml','1L'].map((s,i)=>({t:'#paTog',act:()=>{paS.setSize(s);paS.spinOnce()},z:1.9,tag:`<b>${PAD[i][0]}</b>`,d:1800}))];
+STEPS[12]=[...[0,1,2,3].map(i=>({t:()=>$$('#shelfL .shelf')[i],z:1.5,tag:`Jabón <b>${JM[i].n}</b> · 5 formatos`,d:1900}))];
+STEPS[13]=[{t:()=>$$('#shelfR .shelf')[0],z:1.5,tag:'SERENZA <b>Shampoo</b>',d:1900},{t:()=>$$('#shelfR .shelf')[1],z:1.5,tag:'SERENZA <b>Crema corporal</b>',d:1900},{t:()=>$$('#shelfR .shelf')[2],z:1.5,tag:'<b>Alcohol PAME</b>',d:1900},{t:()=>$$('#shelfR .shelf')[3],z:1.5,tag:'<b>Recargas</b> de jabón',d:1900}];
+STEPS[14]=[{t:'#n20k',z:1.3,tag:'Piezas <b>por producto</b>, cada mes',fx:'blink',d:3400}];
+STEPS[15]=[{t:'#pallet',act:palletBuild,pre:200,z:1.3,tag:'Pedido de arranque <b>por línea</b>',d:4200},{t:'#olist',z:1.6,tag:'<b>42</b> productos con código de barras',d:2800}];
+STEPS[16]=[{t:'#cta',z:1.4,tag:'Atención comercial <b>KAI</b>',fx:'pulse',d:3600}];
+
+/* ---------- inicio ---------- */
+function relayout(){const before=mode;buildViews();layoutCam();camReset(true);if(before!==mode){show(Math.min(vi,views.length-1))}else{views[vi].forEach(n=>{const p=pages[n-1];p.querySelectorAll('.pl').forEach(sizeLine);if(n===4||n===5){jmK();updLoupes()}})}}
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(relayout,120)});
+buildViews();layoutCam();camReset(true);setPlay();
+// dimensionar todas las líneas una vez que la tipografía y el layout existen
+document.fonts&&document.fonts.ready.then(()=>{});
+show(0);
+window.__cue=(k,i)=>{stopNarr();narr=null;auto=false;const c=NARR[k][i];const el=cueEl(c);const pg=+el.closest('.page').dataset.p;const v=viewOfPage(pg);if(v!==vi){leaveAll();show(v,true)}setTimeout(()=>{if(c.act)c.act();focus(cueEl(c),c.z||1.5,c.tag,c.fx)},v!==vi?800:50);return NARR[k].length};window.__cueRect=(k,i)=>{const el=cueEl(NARR[k][i]);const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};window.__ncues=()=>NARR.map(x=>x.length);window.__seg=k=>{auto=true;setPlay();playSeg(k)};window.__narr=()=>narr&&({k:narr.k,i:narr.i,clock:narr.clock,t:AUD[narr.k].currentTime});window.__go=i=>{clearRun();leaveAll();show(i)};window.__step=(i,k)=>{const s=views[i].flatMap(n=>STEPS[n]||[])[k];if(!s)return;const el=typeof s.t==='function'?s.t():$(s.t);if(s.act)s.act();setTimeout(()=>focus(el,s.z||1.5,s.tag,s.fx),s.pre||0)};
+}
+</script>
+  <div class="v-hint"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h42M7 3 2 8l5 5M39 3l5 5-5 5"/></svg>Arrastre para girar</div>
+</div></div>
+</body>
+</html>
